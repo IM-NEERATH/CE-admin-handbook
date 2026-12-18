@@ -20,7 +20,7 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      font-family: Arial, "Noto Sans Thai", sans-serif;
+      font-family: Arial, "Noto Sans Thai Looped", sans-serif;
       background: #f4f7fc;
       color: #24334d;
       line-height: 1.6;
@@ -362,6 +362,19 @@
   );
 </script>
 
+<style id="apple-hybrid-font">
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai+Looped:wght@400;500;600;700;800&display=swap');
+:root { --ce-font: "Inter", "Noto Sans Thai Looped", Arial, sans-serif; }
+html.apple-platform { --ce-font: -apple-system, BlinkMacSystemFont, "Thonburi", "Noto Sans Thai Looped", system-ui, sans-serif; }
+body, button, input, select, textarea { font-family: var(--ce-font); }
+</style>
+<script>
+(function () {
+  if (/Mac|iPhone|iPad|iPod/.test(navigator.platform || '') || /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)) {
+    document.documentElement.classList.add('apple-platform');
+  }
+})();
+</script>
 </head>
 
 <body style="visibility: hidden;">
