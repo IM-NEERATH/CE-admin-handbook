@@ -1,3 +1,4 @@
+
 /* CE Admin Knowledge: safe, structured content blocks. No executable HTML. */
 window.CEContent = (() => {
   const PAGE='samsung-product', TABLE='ce_content_pages', LIMIT=5*1024*1024;
@@ -55,4 +56,40 @@ window.CEContent = (() => {
     if(error)throw error;return data;
   }
   return {normalize,render,load,save,profile,fonts};
+})();
+
+window.CECMS = (() => {
+ const table='ce_cms_pages';
+ const meta='page_id,stage,parent_id,title,menu_title,description,icon,accent,card_image,sort_order,audience,visible,coming_soon,updated_at';
+ const validId=s=>typeof s==='string'&&/^[a-z0-9-]{1,80}$/.test(s);
+ const imageOK=s=>typeof s==='string'&&s.length<=1572864&&/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(s);
+ const sorted=rows=>[...rows].sort((a,b)=>a.sort_order-b.sort_order||a.page_id.localeCompare(b.page_id));
+ function children(rows,id){return sorted(rows.filter(p=>p.parent_id===id))}
+ function chain(rows,id){const map=new Map(rows.map(p=>[p.page_id,p])),result=[],seen=new Set();let p=map.get(id);while(p){if(seen.has(p.page_id)||result.length>50)return [];seen.add(p.page_id);result.unshift(p);if(p.page_id==='home')return result;p=map.get(p.parent_id)}return []}
+ function allowed(rows,id,role){const path=chain(rows,id);return path.length>0&&path.every((p,i)=>p.visible&&(i===path.length-1||!p.coming_soon)&&(p.audience==='all'||role==='admin'||(p.audience==='trainee'&&role==='trainee')))}
+ function clean(p,blocks,stage){
+  if(!validId(p.page_id)||p.page_id!=='home'&&!validId(p.parent_id))throw Error('รหัสหน้าหรือเมนูแม่ไม่ถูกต้อง');
+  if(!p.title.trim()||!p.menu_title.trim())throw Error('กรุณากรอกชื่อหน้าและชื่อเมนู');
+  if(blocks.length>200)throw Error('รองรับไม่เกิน 200 องค์ประกอบ');
+  if(p.coming_soon&&blocks.length)throw Error('หน้า Coming Soon ต้องไม่มีเนื้อหา');
+  const blockData=CEContent.normalize(blocks);
+  const out={page_id:p.page_id,stage,parent_id:p.page_id==='home'?null:p.parent_id,title:p.title.trim().slice(0,160),menu_title:p.menu_title.trim().slice(0,160),description:p.description.slice(0,1200),icon:p.icon.slice(0,24),accent:/^#[0-9a-f]{6}$/i.test(p.accent)?p.accent:'#123b70',card_image:imageOK(p.card_image)?p.card_image:'',sort_order:p.sort_order,audience:p.page_id==='home'?'all':p.audience,visible:p.page_id==='home'?true:p.visible,coming_soon:p.page_id==='home'?false:p.coming_soon,blocks:blockData,updated_at:new Date().toISOString()};
+  if(new Blob([JSON.stringify(out)]).size>5*1024*1024)throw Error('เนื้อหาและรูปภาพรวมเกิน 5 MB');
+  return out;
+ }
+ async function list(client,stage){let rows=[];for(let offset=0;offset<5000;offset+=100){const {data,error}=await client.from(table).select(meta).eq('stage',stage).order('page_id').range(offset,offset+99);if(error)throw error;rows.push(...data);if(data.length<100)return rows;}throw Error('จำนวนหน้าเกินขีดจำกัด')}
+ async function get(client,id,stage){const {data,error}=await client.from(table).select(meta+',blocks').eq('page_id',id).eq('stage',stage).maybeSingle();if(error)throw error;return data?{...data,blocks:CEContent.normalize(data.blocks)}:null}
+ async function save(client,page,blocks,stage){if((await CEContent.profile(client)).role!=='admin')throw Error('เฉพาะ Admin เท่านั้น');const stages=stage==='published'?['draft','published']:['draft'];const values=stages.map(s=>clean(page,blocks,s));const {data,error}=await client.from(table).upsert(values,{onConflict:'page_id,stage'}).select('page_id,stage,updated_at');if(error)throw error;if(data?.length!==stages.length)throw Error('ไม่สามารถยืนยันการบันทึก');return data}
+ function card(p,click,large=false){
+  const b=document.createElement('button');b.type='button';b.className='cms-card'+(large?' cms-large':'');
+  if(imageOK(p.card_image)){const img=document.createElement('img');img.src=p.card_image;img.alt='';img.className='cms-card-image';b.append(img)}
+  else if(p.icon){const i=document.createElement('span');i.className='cms-icon';i.textContent=p.icon;b.append(i)}
+  const h=document.createElement('strong');h.className='cms-card-name';h.textContent=p.menu_title;h.style.color=/^#[0-9a-f]{6}$/i.test(p.accent)?p.accent:'#123b70';b.append(h);
+  if(p.title!==p.menu_title){const t=document.createElement('strong');t.className='cms-card-title';t.textContent=p.title;b.append(t)}
+  if(p.description){const desc=document.createElement('span');desc.className='cms-card-desc';desc.textContent=p.description;b.append(desc)}
+  if(large||p.coming_soon){const a=document.createElement('span');a.className='cms-card-action';a.textContent=p.coming_soon?'Coming Soon':'Explore Knowledge';b.append(a)}
+  if(p.coming_soon){b.disabled=true;b.classList.add('soon')}else b.onclick=click;
+  return b;
+ }
+ return {list,get,save,children,chain,allowed,card,imageOK,clean};
 })();
