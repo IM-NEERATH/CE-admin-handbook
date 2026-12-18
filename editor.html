@@ -17,23 +17,38 @@
 html.apple-platform{--font:-apple-system,BlinkMacSystemFont,"Thonburi","Noto Sans Thai Looped",system-ui,sans-serif}
 #gate{max-width:680px;margin:55px auto;padding:25px;text-align:center} #app[hidden]{display:none!important}
 </style>
-</head>
+<link rel="stylesheet" href="cms.css">
+<style>
+.layout{grid-template-columns:265px minmax(0,1fr) 268px}.page-tree{max-height:340px;overflow:auto;display:grid;gap:4px}.page-row{display:flex;align-items:center;text-align:left;gap:5px;padding:7px;font-size:13px;min-height:36px;max-width:100%;border:1px solid transparent}.page-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.page-row.active{background:#e5efff;border-color:#a5c4ed}.page-row small{margin-left:auto;white-space:nowrap;color:#64748b;font-size:11px}.page-create{display:grid;gap:6px;margin:10px 0}.page-create button{font-size:13px}.page-editor{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:16px}.page-editor summary{cursor:pointer;font-size:14px;font-weight:700;color:#123b70}.page-editor label{margin-top:9px;font-size:13px}.page-editor input:not([type=color]):not([type=checkbox]),.page-editor textarea,.page-editor select{width:100%;border:1px solid var(--line);padding:8px;border-radius:7px;font:inherit;color:var(--text);font-size:13px;background:white}.page-editor textarea{resize:vertical;min-height:62px}.page-editor .checkline{display:flex;align-items:center;gap:6px}.button-row{display:flex;gap:5px}.button-row button{flex:1;font-size:12px;padding:7px}.paper .cms-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.paper.mobile .cms-grid{grid-template-columns:1fr}.paper .cms-grid .cms-card{padding:14px;font-size:13px;min-height:0}.paper .cms-large .cms-card-name{font-size:24px}.paper .cms-card-title{font-size:15px}.paper .cms-card-desc{font-size:12px}.paper .cms-card-action{font-size:12px}.page-title{overflow-wrap:anywhere}.paper .cms-preview-hero{background:linear-gradient(120deg,#123b70,#2479bb);color:white;padding:24px;border-radius:14px;margin-bottom:20px}.cms-preview-hero .page-title{color:white;margin-bottom:8px}.cms-preview-hero .cms-page-description{color:#e4f1ff;margin:0}.previewing .layout{grid-template-columns:1fr}.tree-hint{font-size:12px;color:var(--sub)}@media(max-width:1000px){.layout{grid-template-columns:210px minmax(0,1fr) 220px}}@media(max-width:760px){.layout{display:flex}.page-tree{max-height:240px}}
+</style></head>
 <body><div id="gate" role="status">กำลังตรวจสอบสิทธิ์ Admin...</div><div id="app" hidden>
-<header><div><div class="brand">CE <span>Admin</span> · Content Editor</div><div class="status">Samsung Product · Admin only</div></div><div class="header-right"><span class="status" id="saveState">กำลังโหลด</span><button class="light" id="back">กลับหน้าหลัก</button><button class="light" id="preview">ดูตัวอย่าง</button><button class="light" id="save">บันทึกร่าง</button><button class="primary" id="publish">เผยแพร่</button></div></header>
-<div class="topline"><div class="bread">CE Admin Knowledge / Samsung / <strong>Samsung Product</strong></div><div class="modes"><button id="desktop" class="active">Desktop</button><button id="mobile">Mobile</button></div></div>
+<header><div><div class="brand">CE <span>Admin</span> · Content Editor</div><div class="status">Multi-page CMS · Admin only</div></div><div class="header-right"><span class="status" id="saveState">กำลังโหลด</span><button class="light" id="back">กลับหน้าหลัก</button><button class="light" id="preview">ดูตัวอย่าง</button><button class="light" id="save">บันทึกร่าง</button><button class="primary" id="publish">เผยแพร่</button></div></header>
+<div class="topline"><div class="bread"><span id="current-path">CE Admin Knowledge</span></div><div class="modes"><button id="desktop" class="active">Desktop</button><button id="mobile">Mobile</button></div></div>
 <div class="layout">
-<aside class="sidebar"><h2>เพิ่มเนื้อหา</h2><div class="tools"><button class="tool" data-add="heading"><b>H</b>หัวข้อ</button><button class="tool" data-add="text"><b>Aa</b>ข้อความ</button><button class="tool" data-add="image"><b>▧</b>รูปภาพ</button><button class="tool" data-add="divider"><b>―</b>เส้นคั่น</button></div><p class="hint">เลือกองค์ประกอบเพื่อเพิ่มลงหน้าเว็บ แล้วคลิกข้อความเพื่อแก้ไขได้ทันที</p><hr class="separator"><h2 class="layers-heading">ลำดับเนื้อหา <span class="small" id="count"></span></h2><div id="layers"></div><hr class="separator"><button class="wide" id="reset">เริ่มร่างใหม่</button><p class="hint">ร่างเห็นได้เฉพาะ Admin · เนื้อหาที่เผยแพร่จะแสดงบนหน้า SAMSUNG PRODUCT</p></aside>
-<main class="stage"><div class="stage-label"><span>หน้าเว็บ · SAMSUNG PRODUCT</span><span id="deviceLabel">มุมมอง Desktop</span></div><div id="paper" class="paper editing"><div class="page-head">CE <span>Admin</span> Knowledge</div><div class="page-main"><h1 class="page-title">SAMSUNG PRODUCT</h1><div id="blocks"></div><button id="addline" class="addline">＋ เพิ่มข้อความ</button></div><div class="page-footer">CE Admin Knowledge · Version 1.0 · EDS CONTROL TOWER</div></div></main>
+<aside class="sidebar"><h2>Pages</h2><div id="page-tree" class="page-tree"></div><div class="page-create"><button id="new-main">＋ เพิ่มเมนูหลัก</button><button id="new-child">＋ เพิ่มเมนูย่อยของหน้านี้</button></div><div class="tree-hint">เลือกหน้าเพื่อแก้ไข · ลากเมนูที่เลือกเพื่อสลับลำดับ หรือใช้ปุ่มขึ้น/ลง</div><hr class="separator"><details class="page-editor" open><summary>ตั้งค่าหน้าและเมนู</summary>
+<label for="page-title-input">หัวข้อหน้า</label><input id="page-title-input" maxlength="160">
+<label for="menu-title-input">ชื่อเมนู</label><input id="menu-title-input" maxlength="160">
+<label for="page-desc">คำอธิบาย</label><textarea id="page-desc" maxlength="1200"></textarea>
+<label for="page-icon">ไอคอนเมนู (Emoji)</label><input id="page-icon" maxlength="24">
+<label for="page-color">สีชื่อเมนู</label><input id="page-color" type="color">
+<label for="card-file">รูปภาพเมนู</label><input id="card-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><button id="clear-card" class="wide">เอารูปเมนูออก</button>
+<div id="non-root-settings"><label for="page-parent">อยู่ใต้เมนู</label><select id="page-parent"></select><label for="page-audience">ผู้ที่อ่านได้เมื่อเผยแพร่</label><select id="page-audience"><option value="all">Admin / Trainee / Viewer</option><option value="trainee">Admin / Trainee</option><option value="admin">Admin เท่านั้น</option></select>
+<label class="checkline"><input id="page-visible" type="checkbox"> แสดงเมนู / อนุญาตเข้าถึง</label>
+<label class="checkline"><input id="page-soon" type="checkbox"> Coming Soon (หน้าเปล่า)</label>
+<label>ลำดับเมนู</label><div class="button-row"><button id="menu-up">↑ ขึ้น</button><button id="menu-down">↓ ลง</button></div><p class="tree-hint">การซ่อนหรือจำกัดสิทธิ์จะมีผลกับเมนูย่อยทั้งหมดด้วยเมื่อเผยแพร่</p></div>
+</details><h2>เพิ่มเนื้อหา</h2><div class="tools"><button class="tool" data-add="heading"><b>H</b>หัวข้อ</button><button class="tool" data-add="text"><b>Aa</b>ข้อความ</button><button class="tool" data-add="image"><b>▧</b>รูปภาพ</button><button class="tool" data-add="divider"><b>―</b>เส้นคั่น</button></div><p class="hint">เลือกองค์ประกอบเพื่อเพิ่มลงหน้าเว็บ แล้วคลิกข้อความเพื่อแก้ไขได้ทันที</p><hr class="separator"><h2 class="layers-heading">ลำดับเนื้อหา <span class="small" id="count"></span></h2><div id="layers"></div><hr class="separator"><button class="wide" id="reset">เริ่มร่างใหม่</button><p class="hint">ร่างเห็นได้เฉพาะ Admin · เผยแพร่เฉพาะหน้าที่เลือก</p></aside>
+<main class="stage"><div class="stage-label"><span id="stage-title">หน้าเว็บ</span><span id="deviceLabel">มุมมอง Desktop</span></div><div id="paper" class="paper editing"><div class="page-head">CE <span>Admin</span> Knowledge</div><div class="page-main"><div id="page-banner"><h1 id="page-title" class="page-title"></h1><p id="page-description" class="cms-page-description"></p></div><div id="blocks"></div><button id="addline" class="addline">＋ เพิ่มข้อความ</button><div id="child-preview" class="cms-grid"></div></div><div class="page-footer">CE Admin Knowledge · Version 3.0 · EDS CONTROL TOWER</div></div></main>
 <aside class="inspector"><h2>ปรับแต่ง</h2><div id="noSelection" class="empty-inspector">คลิกองค์ประกอบบนหน้าเว็บเพื่อปรับแต่ง</div><div id="properties" hidden><p id="kind" class="hint"></p><div id="textControls"><label for="fontSize">ขนาดตัวอักษร (px)</label><input id="fontSize" type="number" min="12" max="72"><label for="fontFamily">ฟอนต์</label><select id="fontFamily"><option value="system">Apple Hybrid</option><option value="tahoma">Tahoma (ไทยมีหัว)</option><option value="arial">Arial</option><option value="serif">Serif</option></select><label for="color">สีตัวอักษร</label><div class="colorrow"><input type="color" id="color"><code id="colorValue"></code></div><button id="bold" class="boldbtn">B　ตัวหนา</button></div><div id="imageControls" hidden><label for="imageWidth">ความกว้าง (%)</label><input id="imageWidth" type="number" min="10" max="100"><label for="imageAlt">คำอธิบายภาพ</label><input id="imageAlt" type="text"><button id="replaceImage" class="wide">เปลี่ยนรูปภาพ</button></div><div id="alignControls"><label>การจัดตำแหน่ง</label><div class="alignrow"><button data-align="left">ซ้าย</button><button data-align="center">กลาง</button><button data-align="right">ขวา</button></div></div><label for="space">ระยะห่างด้านล่าง (px)</label><input id="space" type="number" min="0" max="80"><hr class="separator"><button id="up" class="wide">↑ เลื่อนขึ้น</button><button id="down" class="wide">↓ เลื่อนลง</button><button id="duplicate" class="wide">ทำสำเนา</button><button id="remove" class="wide danger">ลบองค์ประกอบ</button></div></aside>
 </div><input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden><div class="toast" id="toast" role="status" hidden></div></div>
 <script>
 if(/Mac|iPhone|iPad|iPod/.test(navigator.platform||'')||/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent))document.documentElement.classList.add('apple-platform');
 const client=window.supabase.createClient('https://crxdzmgluaqciqzhgaec.supabase.co','sb_publishable_HZBJqLMj6oNyUdb454FZcA_GLQjVi_d');
 const $=id=>document.getElementById(id), kinds={heading:'หัวข้อ',text:'ข้อความ',image:'รูปภาพ',divider:'เส้นคั่น'},fontMap={system:'var(--font)',tahoma:'Tahoma, sans-serif',arial:'Arial, Tahoma, sans-serif',serif:'Georgia, Tahoma, serif'};
-const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now()+Math.random().toString(36);
+const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
 function make(type,extra={}){return {id:uid(),type,text:type==='heading'?'หัวข้อใหม่':type==='text'?'พิมพ์ข้อความที่นี่...':'',size:type==='heading'?26:16,color:type==='heading'?'#123b70':'#24334d',font:'system',bold:type==='heading',align:'left',space:10,width:100,alt:'',src:'',...extra}}
 const defaults=()=>[make('heading',{text:'ความรู้เกี่ยวกับผลิตภัณฑ์'}),make('text',{text:'เพิ่มข้อมูลผลิตภัณฑ์ Samsung ที่ต้องการใช้ในการฝึกอบรม Admin CE ลงในหน้านี้ได้เลย'}),make('divider'),make('text',{text:'คลิกข้อความเพื่อแก้ไข หรือเพิ่มรูปภาพและคู่มือจากเครื่องของคุณ'})];
 let data=[],selected=null,preview=false,dragId=null,uploadTarget=null,timer,unsaved=false,busy=false;
+let pages=[],published=[],page=null,switchToken=0;
 selected=data[0]?.id??null;
 const current=()=>data.find(x=>x.id===selected);
 function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,3200)}
@@ -48,27 +63,62 @@ function renderLayers(){$('layers').replaceChildren();$('count').textContent=dat
 function select(id){selected=id;document.querySelectorAll('.block').forEach(el=>el.classList.toggle('selected',el.dataset.id===id));renderLayers();inspect()}
 function inspect(){const b=current();$('properties').hidden=!b;$('noSelection').hidden=!!b;if(!b)return;$('kind').textContent='กำลังแก้ไข: '+kinds[b.type];$('textControls').hidden=!['heading','text'].includes(b.type);$('imageControls').hidden=b.type!=='image';$('alignControls').hidden=b.type==='divider';$('fontSize').value=b.size;$('fontFamily').value=b.font;$('color').value=b.color;$('colorValue').textContent=b.color;$('bold').classList.toggle('chosen',b.bold);$('space').value=b.space;$('imageWidth').value=b.width;$('imageAlt').value=b.alt;document.querySelectorAll('[data-align]').forEach(el=>el.classList.toggle('chosen',el.dataset.align===b.align));const i=data.indexOf(b);$('up').disabled=i===0;$('down').disabled=i===data.length-1}
 function update(prop,val){const b=current();if(!b)return;b[prop]=val;dirty();render()}
-function add(type,extra={}){const b=make(type,extra);const idx=data.findIndex(x=>x.id===selected);data.splice(idx<0?data.length:idx+1,0,b);selected=b.id;dirty();render();requestAnimationFrame(()=>document.querySelector('[data-id="'+b.id+'"]')?.scrollIntoView({block:'nearest',behavior:'smooth'}))}
+function add(type,extra={}){if(page?.coming_soon){toast('ปิด Coming Soon ก่อนเพิ่มเนื้อหา');return}const b=make(type,extra);const idx=data.findIndex(x=>x.id===selected);data.splice(idx<0?data.length:idx+1,0,b);selected=b.id;dirty();render();requestAnimationFrame(()=>document.querySelector('[data-id="'+b.id+'"]')?.scrollIntoView({block:'nearest',behavior:'smooth'}))}
 function move(n){const i=data.findIndex(x=>x.id===selected), j=i+n;if(i<0||j<0||j>=data.length)return;[data[i],data[j]]=[data[j],data[i]];dirty();render()}
 function remove(){const i=data.findIndex(x=>x.id===selected);if(i<0)return;data.splice(i,1);selected=data[Math.min(i,data.length-1)]?.id??null;dirty();render()}
 function beginUpload(id=null){uploadTarget=id;$('file').value='';$('file').click()}
-$('file').onchange=()=>{const f=$('file').files[0];if(!f)return;if(!['image/png','image/jpeg','image/webp','image/gif'].includes(f.type)){toast('กรุณาเลือกไฟล์รูปภาพ PNG, JPG, WebP หรือ GIF');return}if(f.size>1024*1024){toast('รองรับรูปไม่เกิน 1 MB ต่อไฟล์ และรวมเนื้อหาไม่เกิน 5 MB');return}const reader=new FileReader();const target=uploadTarget;reader.onload=()=>{const b=data.find(x=>x.id===target);if(b){b.src=reader.result;b.alt=f.name;dirty();render()}else add('image',{src:reader.result,alt:f.name})};reader.onerror=()=>toast('ไม่สามารถอ่านรูปภาพได้');reader.readAsDataURL(f)};
+$('file').onchange=()=>{const f=$('file').files[0];if(!f)return;if(!['image/png','image/jpeg','image/webp','image/gif'].includes(f.type)){toast('กรุณาเลือกไฟล์รูปภาพ PNG, JPG, WebP หรือ GIF');return}if(f.size>1024*1024){toast('รองรับรูปไม่เกิน 1 MB ต่อไฟล์ และรวมเนื้อหาไม่เกิน 5 MB');return}const reader=new FileReader();const target=uploadTarget,pageAtUpload=page?.page_id;reader.onload=()=>{if(page?.page_id!==pageAtUpload)return;const b=data.find(x=>x.id===target);if(b){b.src=reader.result;b.alt=f.name;dirty();render()}else add('image',{src:reader.result,alt:f.name})};reader.onerror=()=>toast('ไม่สามารถอ่านรูปภาพได้');reader.readAsDataURL(f)};
 document.querySelectorAll('[data-add]').forEach(el=>el.onclick=()=>el.dataset.add==='image'?beginUpload():add(el.dataset.add));$('addline').onclick=()=>add('text');$('replaceImage').onclick=()=>beginUpload(selected);$('fontSize').onchange=e=>update('size',Math.min(72,Math.max(12,Number(e.target.value)||16)));$('fontFamily').onchange=e=>update('font',e.target.value);$('color').oninput=e=>{const b=current();if(!b)return;b.color=e.target.value;$('colorValue').textContent=b.color;const el=document.querySelector('[data-id="'+b.id+'"] .block-content');if(el)el.style.color=b.color;dirty()};$('bold').onclick=()=>update('bold',!current()?.bold);$('space').onchange=e=>update('space',Math.min(80,Math.max(0,Number(e.target.value)||0)));$('imageWidth').onchange=e=>update('width',Math.min(100,Math.max(10,Number(e.target.value)||100)));$('imageAlt').onchange=e=>update('alt',e.target.value);document.querySelectorAll('[data-align]').forEach(el=>el.onclick=()=>update('align',el.dataset.align));$('up').onclick=()=>move(-1);$('down').onclick=()=>move(1);$('remove').onclick=remove;$('duplicate').onclick=()=>{const b=current();if(b)add(b.type,{...b,id:uid()})};
 function lock(v){busy=v;$('save').disabled=v;$('publish').disabled=v;$('app').style.pointerEvents=v?'none':'';}
+function canLeave(){return !unsaved||confirm('มีการแก้ไขที่ยังไม่บันทึก ต้องการออกจากหน้านี้หรือไม่?')}
+function pageRows(){return [...pages.filter(p=>p.page_id!==page?.page_id),...(page?[page]:[])]}
+function refreshTree(){
+ const rows=pageRows(),root=$('page-tree');root.replaceChildren();const seen=new Set();
+ const addNode=(p,depth)=>{if(seen.has(p.page_id))return;seen.add(p.page_id);
+  const b=document.createElement('button');b.className='page-row'+(p.page_id===page?.page_id?' active':'');b.style.paddingLeft=(8+Math.min(depth,5)*12)+'px';const t=document.createElement('span');t.textContent=(p.page_id==='home'?'⌂ ':p.icon?p.icon+' ':'▧ ')+p.menu_title;const status=document.createElement('small');status.textContent=!published.some(x=>x.page_id===p.page_id)?'ร่าง':!p.visible?'ซ่อน':'';b.append(t,status);b.onclick=()=>openPage(p.page_id);if(p.page_id===page?.page_id&&p.page_id!=='home'){b.draggable=true;b.title='ลากเมนูที่เลือกไปวางก่อนเมนูระดับเดียวกัน';b.addEventListener('dragstart',e=>{e.dataTransfer.setData('application/x-ce-menu',p.page_id);e.dataTransfer.effectAllowed='move'})}if(page&&p.page_id!==page.page_id&&p.parent_id===page.parent_id){b.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('application/x-ce-menu'))e.preventDefault()});b.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.getData('application/x-ce-menu')!==page.page_id)return;const siblings=CECMS.children(pageRows().filter(x=>x.page_id!==page.page_id),page.parent_id),i=siblings.findIndex(x=>x.page_id===p.page_id);if(i<0)return;page.sort_order=i===0?siblings[0].sort_order-10:(siblings[i-1].sort_order+siblings[i].sort_order)/2;dirty();refreshPage()})}root.append(b);CECMS.children(rows,p.page_id).forEach(child=>addNode(child,depth+1))};
+ const home=rows.find(p=>p.page_id==='home');if(home)addNode(home,0);rows.filter(p=>!seen.has(p.page_id)).forEach(p=>addNode(p,0));
+}
+function refreshPage(){
+ if(!page)return;
+ $('current-path').textContent=CECMS.chain(pageRows(),page.page_id).map(p=>p.menu_title).join(' / ')||page.menu_title;
+ $('stage-title').textContent='หน้าเว็บ · '+page.menu_title;
+ $('page-title').textContent=page.title;$('page-description').textContent=page.description;$('page-description').hidden=!page.description;
+ $('page-banner').classList.toggle('cms-preview-hero',page.page_id==='home'||page.parent_id==='home');
+ $('child-preview').replaceChildren();for(const c of CECMS.children(pageRows(),page.page_id).filter(p=>p.visible))$('child-preview').append(CECMS.card(c,()=>openPage(c.page_id),page.page_id==='home'));
+ refreshTree();
+}
+function fields(){
+ $('page-title-input').value=page.title;$('menu-title-input').value=page.menu_title;$('page-desc').value=page.description;$('page-icon').value=page.icon;$('page-color').value=page.accent;$('page-audience').value=page.audience;$('page-visible').checked=page.visible;$('page-soon').checked=page.coming_soon;$('non-root-settings').hidden=page.page_id==='home';
+ const select=$('page-parent');select.replaceChildren();for(const p of pageRows().filter(x=>x.page_id!==page.page_id&&!CECMS.chain(pageRows(),x.page_id).some(q=>q.page_id===page.page_id))){const o=document.createElement('option');o.value=p.page_id;o.textContent=CECMS.chain(pageRows(),p.page_id).map(x=>x.menu_title).join(' / ')||p.menu_title;select.append(o)}select.value=page.parent_id||'home';
+ $('clear-card').disabled=!page.card_image;
+}
+function applyPage(p){page=p;data=p.blocks||[];selected=data[0]?.id??null;unsaved=false;fields();refreshPage();render();$('saveState').textContent='เปิดฉบับร่าง'}
+async function openPage(id,force=false){
+ if(busy||(!force&&page?.page_id===id)||(!force&&!canLeave()))return;
+ const token=++switchToken;lock(true);$('saveState').textContent='กำลังโหลดหน้า...';
+ try{const p=await CECMS.get(client,id,'draft')||await CECMS.get(client,id,'published');if(!p)throw Error('ไม่พบหน้า');if(token!==switchToken)return;applyPage(p);history.replaceState(null,'','?page='+encodeURIComponent(id))}catch(e){toast(e.message||'โหลดหน้าไม่สำเร็จ');$('saveState').textContent='โหลดหน้าไม่สำเร็จ'}finally{lock(false)}
+}
+function patch(prop,val){if(!page||busy)return;page[prop]=val;dirty();refreshPage()}
+for(const [id,prop] of [['page-title-input','title'],['menu-title-input','menu_title'],['page-desc','description'],['page-icon','icon'],['page-color','accent']]){$(id).oninput=e=>patch(prop,e.target.value)}
+$('page-parent').onchange=e=>{const parent=e.target.value;page.parent_id=parent;page.sort_order=Math.max(0,...CECMS.children(pageRows().filter(x=>x.page_id!==page.page_id),parent).map(x=>x.sort_order))+10;dirty();refreshPage()};
+$('page-audience').onchange=e=>patch('audience',e.target.value);$('page-visible').onchange=e=>patch('visible',e.target.checked);$('page-soon').onchange=e=>{if(e.target.checked&&data.length){toast('หน้า Coming Soon ต้องไม่มีเนื้อหา');e.target.checked=false;return}patch('coming_soon',e.target.checked)};
+$('card-file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(!['image/png','image/jpeg','image/webp','image/gif'].includes(f.type)||f.size>1024*1024){toast('เลือกรูป PNG/JPG/WebP/GIF ไม่เกิน 1 MB');return}const id=page.page_id,r=new FileReader();r.onload=()=>{if(page.page_id!==id)return;patch('card_image',r.result);fields()};r.readAsDataURL(f)};
+$('clear-card').onclick=()=>{patch('card_image','');fields()};
+function reorderMenu(delta){if(!page||page.page_id==='home')return;const list=CECMS.children(pageRows(),page.parent_id),i=list.findIndex(p=>p.page_id===page.page_id),j=i+delta;if(j<0||j>=list.length){toast('อยู่ที่ตำแหน่งสุดท้ายของทิศนี้แล้ว');return}const neighbor=list[j],other=list[j+delta];if(delta<0)page.sort_order=other?(other.sort_order+neighbor.sort_order)/2:neighbor.sort_order-10;else page.sort_order=other?(other.sort_order+neighbor.sort_order)/2:neighbor.sort_order+10;dirty();refreshPage()}
+$('menu-up').onclick=()=>reorderMenu(-1);$('menu-down').onclick=()=>reorderMenu(1);
+function newPage(parent){if(busy)return;if(!pages.some(p=>p.page_id===parent)){toast('กรุณาบันทึกร่างเมนูแม่ก่อนสร้างเมนูย่อย');return}if(!canLeave())return;const title=prompt('ชื่อเมนูใหม่');if(!title?.trim())return;const id='page-'+uid().toLowerCase();const sort=Math.max(0,...CECMS.children(pages,parent).map(p=>p.sort_order))+10;applyPage({page_id:id,parent_id:parent,title:title.trim().slice(0,160),menu_title:title.trim().slice(0,160),description:'',icon:'📄',accent:'#123b70',card_image:'',sort_order:sort,audience:'all',visible:true,coming_soon:false,blocks:[]});dirty();history.replaceState(null,'','?page='+encodeURIComponent(id))}
+$('new-main').onclick=()=>newPage('home');$('new-child').onclick=()=>newPage(page?.page_id||'home');
 async function persist(stage){
- if(busy)return;
- if(stage==='published'&&!confirm('เผยแพร่เนื้อหาปัจจุบันให้ Admin, Trainee และ Viewer ที่มีสิทธิ์อ่านได้ใช่ไหม?'))return;
+ if(busy||!page)return;
+ if(!CECMS.chain(pageRows(),page.page_id).length){toast('โครงสร้างเมนูไม่ถูกต้อง กรุณาเลือกเมนูแม่ใหม่');return}
+ if(stage==='published'){
+   if(page.page_id!=='home'&&!published.some(p=>p.page_id===page.parent_id)){toast('กรุณาเผยแพร่เมนูแม่ก่อน');return}
+   if(page.page_id!=='home'&&CECMS.chain([...published.filter(p=>p.page_id!==page.page_id),page],page.page_id).length===0){toast('โครงสร้างเมนูที่เผยแพร่จะวนซ้ำ กรุณาตรวจเมนูแม่');return}
+   if(!confirm('เผยแพร่หน้า '+page.menu_title+' รวมถึงชื่อเมนู ตำแหน่ง และสิทธิ์ที่ตั้งไว้?'))return;
+ }
  lock(true);$('saveState').textContent='กำลังบันทึก...';
- try{
-   await CEContent.save(client,stage,data);
-   if(stage==='draft'){unsaved=false;$('saveState').textContent='บันทึกร่างแล้ว';toast('บันทึกร่างใน Supabase สำเร็จ')}
-   else{
-     // Published content is authoritative, draft remains separate.
-     $('saveState').textContent='เผยแพร่แล้ว';toast('เผยแพร่สำเร็จ');unsaved=false;
-     try{await CEContent.save(client,'draft',data)}catch(e){toast('เผยแพร่แล้ว แต่บันทึกร่างไม่สำเร็จ กรุณากดบันทึกร่างใหม่');unsaved=true}
-   }
- }catch(e){$('saveState').textContent='บันทึกไม่สำเร็จ';toast(e.message||'บันทึกไม่สำเร็จ')}
- finally{lock(false)}
+ try{await CECMS.save(client,page,data,stage);unsaved=false;const stored={...page};delete stored.blocks;pages=[...pages.filter(p=>p.page_id!==page.page_id),stored];if(stage==='published')published=[...published.filter(p=>p.page_id!==page.page_id),stored];$('saveState').textContent=stage==='draft'?'บันทึกร่างแล้ว':'เผยแพร่แล้ว';toast(stage==='draft'?'บันทึกร่างสำเร็จ':'เผยแพร่สำเร็จ');refreshPage()}
+ catch(e){$('saveState').textContent='บันทึกไม่สำเร็จ';toast(e.message||'บันทึกไม่สำเร็จ')}finally{lock(false)}
 }
 $('save').onclick=()=>persist('draft');$('publish').onclick=()=>persist('published');
 $('back').onclick=()=>{if(!unsaved||confirm('มีเนื้อหาที่ยังไม่บันทึก ต้องการกลับหน้าหลักหรือไม่?')){unsaved=false;location.href='index.html'}};
@@ -82,12 +132,10 @@ function device(m){$('paper').classList.toggle('mobile',m);$('mobile').classList
    if(error||!auth.user){location.replace('login.html');return;}
    const p=await CEContent.profile(client);
    if(p.role!=='admin')throw Error('เฉพาะ Admin ที่เปิดใช้งานเท่านั้น');
-   const draft=await CEContent.load(client,'draft');
-   const published=draft?null:await CEContent.load(client,'published');
-   data=draft?.blocks??published?.blocks??[];
-   selected=data[0]?.id??null;
-   $('saveState').textContent=draft?'เปิดฉบับร่าง':published?'เปิดฉบับเผยแพร่':'ยังไม่มีเนื้อหา';
-   $('gate').hidden=true;$('app').hidden=false;render();
+   pages=await CECMS.list(client,'draft');published=await CECMS.list(client,'published');
+   if(!pages.some(p=>p.page_id==='home'))throw Error('ไม่พบโครงสร้าง CMS กรุณารัน SQL ขั้นตอนติดตั้งก่อน');
+   const wanted=new URLSearchParams(location.search).get('page')||'home';
+   $('gate').hidden=true;$('app').hidden=false;await openPage(pages.some(p=>p.page_id===wanted)?wanted:'home',true);
  }catch(e){$('gate').textContent=(e.message||'ไม่สามารถโหลดข้อมูล')+' — กรุณาตรวจสอบการตั้งค่า หรือติดต่อ Admin';const a=document.createElement('a');a.href='index.html';a.textContent=' กลับหน้าหลัก';$('gate').append(a);}
 })();
 </script></body></html>

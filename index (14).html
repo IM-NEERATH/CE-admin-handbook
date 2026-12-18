@@ -1,0 +1,445 @@
+  
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CE Admin Knowledge</title>
+  
+<style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-height: 100%;
+      }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-family: Arial, "Noto Sans Thai Looped", sans-serif;
+      background: #f4f7fc;
+      color: #24334d;
+      line-height: 1.6;
+      }
+
+    .topbar {
+      background: #123b70;
+      color: white;
+      padding: 18px 7%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-size: 21px;
+      font-weight: bold;
+    }
+
+    .brand span {
+      color: #9fd6ff;
+    }
+
+    .top-label {
+      font-size: 13px;
+      color: #e1efff;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 30px 22px;
+      box-sizing: border-box;
+    }
+  
+    #knowledge-admin,
+    #kpi-page {
+    display: none;
+    }
+    
+    .hero {
+      background: linear-gradient(120deg, #123b70, #2479bb);
+      color: white;
+      padding: 38px;
+      border-radius: 20px;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 28px;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      background: #ffffff20;
+      border: 1px solid #ffffff50;
+      border-radius: 30px;
+      padding: 5px 12px;
+      font-size: 13px;
+    }
+
+    .hero h1 {
+      font-size: clamp(27px, 4vw, 38px);
+      line-height: 1.3;
+      margin: 18px 0 10px;
+    }
+
+    .hero p {
+      max-width: 100%;
+      color: #e4f1ff;
+      margin-bottom: 0;
+    }
+
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 28px 0 16px;
+    }
+
+    .section-heading h2 {
+      font-size: 22px;
+      margin: 0;
+    }
+
+    .search-box {
+      width: 100%;
+      max-width: 430px;
+      padding: 13px 16px;
+      border: 1px solid #d5deeb;
+      border-radius: 10px;
+      font-size: 15px;
+      background: white;
+      outline-color: #2479bb;
+      margin-bottom: 24px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: white;
+      border: 1px solid #e0e7f1;
+      border-radius: 15px;
+      padding: 22px;
+      box-shadow: 0 4px 14px #193b6508;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 24px #193b6515;
+    }
+
+    .card-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: #eaf3ff;
+      font-size: 23px;
+      margin-bottom: 14px;
+    }
+   
+    .card-icon {
+      margin-bottom: 0;
+      flex-shrink: 0;
+    }
+
+    .card h3 {
+      margin: 0;
+    }
+
+    .card h3 {
+      color: #123b70;
+      font-size: 18px;
+      margin: 0 0 8px;
+    }
+
+    .card p {
+      color: #64748b;
+      font-size: 14px;
+      margin: 0;
+    }
+
+    .card .status {
+      display: inline-block;
+      margin-top: 16px;
+      font-size: 12px;
+      color: #316ca8;
+      background: #edf6ff;
+      padding: 4px 9px;
+      border-radius: 20px;
+    }
+
+    .card-heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .empty {
+      display: none;
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      text-align: center;
+      color: #64748b;
+    }
+    
+    .back-button {
+      display: inline-block;
+      background: #ffffff20;
+      border: 1px solid #ffffff70;
+      border-radius: 30px;
+      padding: 7px 14px;
+      color: white;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-bottom: 18px;
+      transition: background 0.2s;
+      }
+    
+    .back-button:hover {
+       background: #ffffff35;
+      }
+    .back-button {
+      display: inline-block;
+      background: #123b70;
+      border: 1px solid #123b70;
+      border-radius: 30px;
+      padding: 7px 14px;
+      color: white;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-bottom: 18px;
+}
+
+      .back-button:hover {
+      background: #2479bb;
+}
+ 
+    #knowledge-admin,
+    #kpi-page,
+    #sop-page {
+    flex: 1;
+    }
+  
+    footer {
+      margin-top: 0;
+      margin-top: auto;
+      width: 100%;
+      background: #e9eff7;
+      color: #64748b;
+      text-align: center;
+      padding: 22px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 800px) {
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .hero {
+        padding: 28px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .container {
+        padding: 20px 15px;
+      }
+
+      .hero {
+        padding: 24px;
+      }
+      }
+
+    .sop-image-container {
+    width: 100%;
+    margin: 20px 0;
+    padding: 12px;
+    background: white;
+    border: 1px solid #e0e7f1;
+    border-radius: 12px;
+    overflow-x: auto;
+    }
+
+    .sop-flowchart {
+     display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    margin: 0 auto;
+    }
+  .user-panel {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.user-info {
+  color: white;
+  font-size: 14px;
+}
+
+#user-role {
+  color: #9fd6ff;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.logout-button {
+  background: transparent;
+  border: 1px solid #ffffff70;
+  border-radius: 8px;
+  color: white;
+  padding: 9px 16px;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.logout-button:hover {
+  background: #ffffff20;
+}
+  
+    .brand-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;}
+    .brand-card {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:white;border:1px solid #e0e7f1;border-radius:18px;padding:36px 24px;text-align:center;font:inherit;color:#64748b;min-height:270px;box-shadow:0 4px 14px #193b6508;}
+    button.brand-card {cursor:pointer;transition:transform .2s,box-shadow .2s;}
+    button.brand-card:hover {transform:translateY(-4px);box-shadow:0 10px 24px #193b6515;}
+    button.brand-card:focus-visible {outline:3px solid #2479bb;outline-offset:3px;}
+    .brand-word {font-size:clamp(30px,5vw,48px);font-weight:800;letter-spacing:-1px;line-height:1.2;}
+    .samsung .brand-word {color:#1428a0;}
+    .xiaomi .brand-word {color:#ff6900;}
+    .brand-card strong {font-size:21px;color:#123b70;}
+    .brand-action {display:block;width:100%;padding:11px;border-radius:9px;background:#123b70;color:white;font-weight:bold;margin-top:10px;}
+    .xiaomi .brand-action {background:#fff0e5;color:#a64b00;}
+    #samsung-page {flex:1;}
+    @media(max-width:600px){.brand-grid{grid-template-columns:1fr;}.brand-card{min-height:220px;padding:24px;}}
+
+.samsung-hero {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px;align-items:center;}
+.samsung-hero h1 {margin-top:0;}
+.hero-search label {display:block;font-weight:bold;margin-bottom:10px;color:white;}
+.hero-search .search-box {max-width:none;margin:0;color:#24334d;}
+.product-card {text-align:left;font:inherit;cursor:pointer;min-height:100px;}
+.product-card .card-heading {margin:0;}
+.product-card h3 {margin:0;}
+@media(max-width:800px){.samsung-hero{grid-template-columns:1fr;gap:20px;}}
+</style>
+
+<script src="ce-content.js"></script>
+<!-- Supabase Connection -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+  const supabaseUrl = "https://crxdzmgluaqciqzhgaec.supabase.co";
+
+  const supabaseKey = "sb_publishable_HZBJqLMj6oNyUdb454FZcA_GLQjVi_d";
+
+  const supabaseClient = window.supabase.createClient(
+    supabaseUrl,
+    supabaseKey
+  );
+</script>
+
+<style id="apple-hybrid-font">
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai+Looped:wght@400;500;600;700;800&display=swap');
+:root { --ce-font: "Inter", "Noto Sans Thai Looped", Arial, sans-serif; }
+html.apple-platform { --ce-font: -apple-system, BlinkMacSystemFont, "Thonburi", "Noto Sans Thai Looped", system-ui, sans-serif; }
+body, button, input, select, textarea { font-family: var(--ce-font); }
+</style>
+<script>
+(function () {
+  if (/Mac|iPhone|iPad|iPod/.test(navigator.platform || '') || /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)) {
+    document.documentElement.classList.add('apple-platform');
+  }
+})();
+</script>
+<link rel="stylesheet" href="cms.css">
+<style>main.container{flex:1}.cms-top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}.cms-breadcrumb{font-size:13px;color:#64748b;margin-bottom:12px}.cms-content-sheet{background:white;border:1px solid #e0e7f1;border-radius:15px;padding:24px;margin:16px 0}.cms-content-sheet:empty{display:none}.hero h1{margin:0}.cms-search{max-width:430px;margin:4px 0 8px}.cms-search-results{margin-bottom:16px}#cms-heading{overflow-wrap:anywhere}[hidden]{display:none!important}</style></head>
+<body>
+<header class="topbar">
+ <div class="brand">CE <span>Admin</span></div>
+ <div class="user-panel" id="user-panel" hidden><div class="user-info">Welcome, <strong id="user-name"></strong><br><span id="user-role"></span></div>
+ <button id="admin-edit" class="logout-button" hidden>CONTENT EDITOR</button>
+ <button id="admin-link" class="logout-button" hidden onclick="location.href='admin.html'">USER MANAGEMENT</button>
+ <button class="logout-button" id="signout">SIGN OUT</button></div>
+</header>
+<main class="container">
+ <p id="status" role="status">กำลังตรวจสอบสิทธิ์...</p>
+ <section id="cms-page" hidden>
+  <div class="cms-top" id="page-tools"><button class="back-button" id="back-page">← BACK TO MENU</button><button class="back-button" id="edit-page" hidden>EDIT CONTENT</button></div>
+  <div id="breadcrumb" class="cms-breadcrumb"></div>
+  <section class="hero" id="cms-hero"><h1 id="hero-title"></h1><p id="hero-description"></p></section>
+  <h2 id="cms-heading" hidden></h2><p id="cms-description" class="cms-page-description" hidden></p>
+  <div id="content" class="cms-content-sheet"></div>
+  <div id="nav-heading" class="section-heading"><h2 id="nav-label">Select Menu</h2><input id="search" class="search-box cms-search" placeholder="Search menus and pages..." type="search" aria-label="Search menus"></div>
+  <section id="menu" class="cms-grid"></section><p id="empty" hidden>ไม่พบเมนูที่ค้นหา</p>
+  <p id="coming" hidden>Coming Soon</p>
+ </section>
+</main>
+<footer>CE Admin Knowledge · Version 3.0 · EDS CONTROL TOWER</footer>
+<script>
+const $=id=>document.getElementById(id);
+let pages=[],role=null,currentId='home',request=0;
+function hashId(){try{return decodeURIComponent(location.hash.slice(1))||'home'}catch{return 'home'}}
+function go(id){if(id==='home'){if(location.hash)location.hash='';else show('home')}else if(hashId()===id)show(id);else location.hash=encodeURIComponent(id)}
+function searchMenus(){
+ const q=$('search').value.toLowerCase().trim();
+ const source=q?pages.filter(p=>p.page_id!=='home'&&p.page_id!==currentId&&CECMS.allowed(pages,p.page_id,role)&&CECMS.chain(pages,p.page_id).some(x=>x.page_id===currentId)&&[p.title,p.menu_title,p.description].join(' ').toLowerCase().includes(q)):CECMS.children(pages,currentId).filter(p=>CECMS.allowed(pages,p.page_id,role));
+ $('menu').replaceChildren();$('menu').classList.toggle('cms-home',currentId==='home');
+ source.forEach(p=>$('menu').append(CECMS.card(p,()=>go(p.page_id),currentId==='home')));
+ $('empty').hidden=!(q&&source.length===0);
+}
+async function show(id){
+ const ticket=++request;const candidate=pages.find(p=>p.page_id===id);
+ if(!candidate||!CECMS.allowed(pages,id,role)){if(id!=='home'){go('home');return}$('status').textContent='ไม่พบหน้า Home';return}
+ currentId=id;$('cms-page').hidden=false;$('content').replaceChildren();$('status').textContent='กำลังโหลด...';
+ const isHome=id==='home',hero=isHome||candidate.parent_id==='home';
+ $('back-page').hidden=isHome;$('edit-page').hidden=role!=='admin';$('breadcrumb').textContent=isHome?'':CECMS.chain(pages,id).map(p=>p.menu_title).join(' / ');
+ $('cms-hero').hidden=!hero;$('cms-heading').hidden=hero;$('cms-description').hidden=hero||!candidate.description;
+ $('hero-title').textContent=$('cms-heading').textContent=candidate.title;
+ $('hero-description').textContent=$('cms-description').textContent=candidate.description;
+ $('search').value='';$('nav-label').textContent=isHome?'Select Brand':'Select Menu';
+ $('coming').hidden=!candidate.coming_soon;
+ $('nav-heading').hidden=candidate.coming_soon||!CECMS.children(pages,id).some(p=>CECMS.allowed(pages,p.page_id,role));
+ searchMenus();window.scrollTo(0,0);
+ try{const item=await CECMS.get(supabaseClient,id,'published');if(ticket!==request)return;if(!item)throw Error('ไม่สามารถเข้าถึงหน้านี้');if(!item.coming_soon)CEContent.render($('content'),item.blocks);$('status').textContent='';}
+ catch(e){if(ticket===request){$('content').replaceChildren();$('status').textContent='ไม่สามารถโหลดเนื้อหาได้ กรุณาลองใหม่';}}
+}
+$('search').oninput=searchMenus;
+$('back-page').onclick=()=>go(pages.find(p=>p.page_id===currentId)?.parent_id||'home');
+$('admin-edit').onclick=$('edit-page').onclick=()=>location.href='editor.html?page='+encodeURIComponent(currentId);
+$('signout').onclick=async()=>{request++;$('content').replaceChildren();$('cms-page').hidden=true;const {error}=await supabaseClient.auth.signOut();if(error){$('status').textContent='ออกจากระบบไม่สำเร็จ กรุณารีเฟรชและลองใหม่';return}location.replace('login.html')};
+window.addEventListener('hashchange',()=>{if(role)show(hashId())});
+(async()=>{
+ try{
+  const {data,error}=await supabaseClient.auth.getUser();if(error||!data.user){location.replace('login.html');return}
+  const {data:p,error:pe}=await supabaseClient.from('profiles').select('full_name,role,is_active').eq('id',data.user.id).single();
+  if(pe||!p?.is_active||!['admin','trainee','viewer'].includes(p.role)){await supabaseClient.auth.signOut();location.replace('login.html');return}
+  role=p.role;$('user-name').textContent=p.full_name||'User';$('user-role').textContent=role.toUpperCase();$('user-panel').hidden=false;$('admin-edit').hidden=$('admin-link').hidden=role!=='admin';
+  pages=await CECMS.list(supabaseClient,'published');await show(hashId());
+ }catch(e){$('status').textContent='ไม่สามารถโหลดเว็บไซต์ได้ กรุณาตรวจสอบการเชื่อมต่อ CMS หรือติดต่อ Admin';}
+})();
+</script></body></html>
