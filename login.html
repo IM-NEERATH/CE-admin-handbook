@@ -264,9 +264,7 @@ form.addEventListener("submit", async function(event) {
       "Welcome, " + (profile.full_name || "User") + "\n" +
       "Role: " + profile.role.toUpperCase();
 
-    form.hidden = true;
-    logoutButton.hidden = false;
-    form.reset();
+   window.location.replace("index.html");
 
   } catch (error) {
 
