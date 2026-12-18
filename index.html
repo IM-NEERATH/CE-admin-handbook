@@ -348,6 +348,7 @@
 @media(max-width:800px){.samsung-hero{grid-template-columns:1fr;gap:20px;}}
 </style>
 
+<script src="ce-content.js"></script>
 <!-- Supabase Connection -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -395,6 +396,7 @@ body, button, input, select, textarea { font-family: var(--ce-font); }
       <span id="user-role"></span>
     </div>
 
+    <button id="content-editor-link" class="logout-button" hidden onclick="location.href='editor.html'">CONTENT EDITOR</button>
     <button id="admin-link" class="logout-button" hidden onclick="location.href='admin.html'">USER MANAGEMENT</button>
     <button class="logout-button" onclick="signOut()">
       SIGN OUT
@@ -473,6 +475,13 @@ body, button, input, select, textarea { font-family: var(--ce-font); }
       </button>
 
       <h2>SAMSUNG PRODUCT</h2>
+      <div id="product-editor-panel" hidden style="margin:0 0 16px">
+        <button class="back-button" onclick="location.href='editor.html'">EDIT CONTENT</button>
+      </div>
+      <p id="product-status" role="status"></p>
+      <div id="product-content"></div>
+      <template id="legacy-kpi-sop-menu">
+
       <p>เลือกหัวข้อความรู้ที่ต้องการค้นหา</p>
 
       <div class="grid">
@@ -495,6 +504,7 @@ body, button, input, select, textarea { font-family: var(--ce-font); }
       </article>
      
       </div>
+      </template>
 </section>
 
       <section id="kpi-page" class="container" style="display:none;">
@@ -565,11 +575,28 @@ body, button, input, select, textarea { font-family: var(--ce-font); }
       document.getElementById("samsung-page").style.display = "none";// ซ่อนหน้าความรู้และหน้า KPI ก่อน
       document.getElementById("knowledge-admin").style.display = "none";
       document.getElementById("kpi-page").style.display = "none";// แสดงหน้าที่เลือก
-      page.style.display = "block";// เลื่อนกลับไปด้านบนของหน้า
+      page.style.display = "block";
+      if(id === "knowledge-admin") loadProductContent();// เลื่อนกลับไปด้านบนของหน้า
       window.scrollTo(0, 0);
     }
    
+    let productRequest = 0;
+    async function loadProductContent(){
+      const request=++productRequest, status=document.getElementById('product-status'), root=document.getElementById('product-content');
+      root.replaceChildren();
+      status.textContent='กำลังโหลดเนื้อหา...';
+      try{
+        await CEContent.profile(supabaseClient);
+        const item=await CEContent.load(supabaseClient,'published');
+        if(request!==productRequest)return;
+        if(!item||!item.blocks.length){status.textContent='ยังไม่มีเนื้อหาที่เผยแพร่';return;}
+        CEContent.render(root,item.blocks);
+        status.textContent='';
+      }catch(error){if(request===productRequest)status.textContent='ยังไม่สามารถโหลดเนื้อหาได้ กรุณาลองใหม่หรือติดต่อ Admin';}
+    }
     function closeKnowledge() {
+      productRequest++;
+      document.getElementById('product-content').replaceChildren();
       document.getElementById("knowledge-admin").style.display = "none";
       document.getElementById("kpi-page").style.display = "none";// แสดงหน้าแรกกลับมา
       document.getElementById("samsung-page").style.display = "block";
@@ -681,6 +708,8 @@ async function checkAccess() {
       profile.role.toUpperCase();
 
     document.getElementById("admin-link").hidden = profile.role !== "admin";
+    document.getElementById("content-editor-link").hidden = profile.role !== "admin";
+    document.getElementById("product-editor-panel").hidden = profile.role !== "admin";
     document.body.style.visibility = "visible";
 
   } catch (error) {
@@ -692,6 +721,8 @@ async function checkAccess() {
 }
 
 async function signOut() {
+  productRequest++;
+  document.getElementById("product-content").replaceChildren();
   clearSOP();
 
   const { error } = await supabaseClient.auth.signOut();
