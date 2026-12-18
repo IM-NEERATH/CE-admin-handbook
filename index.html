@@ -291,7 +291,38 @@
     object-fit: contain;
     margin: 0 auto;
     }
-  
+  .user-panel {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.user-info {
+  color: white;
+  font-size: 14px;
+}
+
+#user-role {
+  color: #9fd6ff;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.logout-button {
+  background: transparent;
+  border: 1px solid #ffffff70;
+  border-radius: 8px;
+  color: white;
+  padding: 9px 16px;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.logout-button:hover {
+  background: #ffffff20;
+}
   </style>
 
 <!-- Supabase Connection -->
@@ -310,12 +341,31 @@
 
 </head>
 
-<body>
+<body style="visibility: hidden;">
 
-  <header class="topbar">
-    <div class="brand">CE <span>Admin </span></div>
-    <div class="top-label">Knowledge · Process · Support</div>
-  </header>
+ <header class="topbar">
+
+  <div class="brand">
+    CE <span>Admin</span>
+  </div>
+
+  <div class="user-panel">
+
+    <div class="user-info">
+      <div>
+        Welcome, <strong id="user-name"></strong>
+      </div>
+
+      <span id="user-role"></span>
+    </div>
+
+    <button class="logout-button" onclick="signOut()">
+      SIGN OUT
+    </button>
+
+  </div>
+
+</header>
 
   <main class="container">
 
@@ -511,6 +561,69 @@
 <footer>
   CE Admin Knowledge · Version 1.0 · EDS CONTROL TOWER
 </footer>
+<script>
 
+async function checkAccess() {
+
+  try {
+
+    const { data, error } =
+      await supabaseClient.auth.getUser();
+
+    if (error || !data.user) {
+      window.location.replace("login.html");
+      return;
+    }
+
+    const { data: profile, error: profileError } =
+      await supabaseClient
+        .from("profiles")
+        .select("full_name, role, is_active")
+        .eq("id", data.user.id)
+        .single();
+
+    if (
+      profileError ||
+      !profile ||
+      !profile.is_active ||
+      !["admin", "trainee", "viewer"].includes(profile.role)
+    ) {
+      await supabaseClient.auth.signOut();
+      window.location.replace("login.html");
+      return;
+    }
+
+    document.getElementById("user-name").textContent =
+      profile.full_name || "User";
+
+    document.getElementById("user-role").textContent =
+      profile.role.toUpperCase();
+
+    document.body.style.visibility = "visible";
+
+  } catch (error) {
+
+    window.location.replace("login.html");
+
+  }
+
+}
+
+async function signOut() {
+
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    alert("ออกจากระบบไม่สำเร็จ กรุณาลองใหม่");
+    return;
+  }
+
+  window.location.replace("login.html");
+
+}
+
+checkAccess();
+
+</script>
 </body>
 </html>
