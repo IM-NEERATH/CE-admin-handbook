@@ -1,4 +1,3 @@
-
 /* CE Admin Knowledge: safe, structured content blocks. No executable HTML. */
 window.CEContent = (() => {
   const PAGE='samsung-product', TABLE='ce_content_pages', LIMIT=5*1024*1024;
@@ -21,7 +20,7 @@ window.CEContent = (() => {
   function render(container,blocks){
     container.replaceChildren();
     for(const b of normalize(blocks)){
-      const wrapper=document.createElement('div'); wrapper.style.marginBottom=b.space+'px'; wrapper.style.minWidth='0';
+      const wrapper=document.createElement('div'); wrapper.dataset.blockType=b.type; wrapper.style.marginBottom=b.space+'px'; wrapper.style.minWidth='0';
       if(b.type==='heading'||b.type==='text'){
         const el=document.createElement(b.type==='heading'?'h3':'p');
         el.textContent=b.text;
@@ -60,7 +59,7 @@ window.CEContent = (() => {
 
 window.CECMS = (() => {
  const table='ce_cms_pages';
- const meta='page_id,stage,parent_id,title,menu_title,description,icon,accent,card_image,sort_order,audience,visible,coming_soon,updated_at';
+ const meta='page_id,stage,parent_id,title,menu_title,description,icon,accent,card_image,sort_order,audience,visible,coming_soon,updated_at,design';
  const validId=s=>typeof s==='string'&&/^[a-z0-9-]{1,80}$/.test(s);
  const imageOK=s=>typeof s==='string'&&s.length<=1572864&&/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(s);
  const sorted=rows=>[...rows].sort((a,b)=>a.sort_order-b.sort_order||a.page_id.localeCompare(b.page_id));
@@ -73,7 +72,7 @@ window.CECMS = (() => {
   if(blocks.length>200)throw Error('รองรับไม่เกิน 200 องค์ประกอบ');
   if(p.coming_soon&&blocks.length)throw Error('หน้า Coming Soon ต้องไม่มีเนื้อหา');
   const blockData=CEContent.normalize(blocks);
-  const out={page_id:p.page_id,stage,parent_id:p.page_id==='home'?null:p.parent_id,title:p.title.trim().slice(0,160),menu_title:p.menu_title.trim().slice(0,160),description:p.description.slice(0,1200),icon:p.icon.slice(0,24),accent:/^#[0-9a-f]{6}$/i.test(p.accent)?p.accent:'#123b70',card_image:imageOK(p.card_image)?p.card_image:'',sort_order:p.sort_order,audience:p.page_id==='home'?'all':p.audience,visible:p.page_id==='home'?true:p.visible,coming_soon:p.page_id==='home'?false:p.coming_soon,blocks:blockData,updated_at:new Date().toISOString()};
+  const out={page_id:p.page_id,stage,parent_id:p.page_id==='home'?null:p.parent_id,title:p.title.trim().slice(0,160),menu_title:p.menu_title.trim().slice(0,160),description:p.description.slice(0,1200),icon:p.icon.slice(0,24),accent:/^#[0-9a-f]{6}$/i.test(p.accent)?p.accent:'#123b70',card_image:imageOK(p.card_image)?p.card_image:'',sort_order:p.sort_order,audience:p.page_id==='home'?'all':p.audience,visible:p.page_id==='home'?true:p.visible,coming_soon:p.page_id==='home'?false:p.coming_soon,blocks:blockData,design:CEDesign.normalize(p.design),updated_at:new Date().toISOString()};
   if(new Blob([JSON.stringify(out)]).size>5*1024*1024)throw Error('เนื้อหาและรูปภาพรวมเกิน 5 MB');
   return out;
  }
@@ -92,4 +91,41 @@ window.CECMS = (() => {
   return b;
  }
  return {list,get,save,children,chain,allowed,card,imageOK,clean};
+})();
+
+// Per-page visual settings. Only enumerated choices, bounded numbers and hex colors.
+window.CEDesign = (() => {
+ const base={template:'classic',background:'#f4f7fc',surface:'#ffffff',headingColor:'#123b70',bannerColor:'#123b70',header:'auto',align:'left',width:0,menuColumns:0,contentColumns:1,gap:18,surfaceMode:'sheet',cardStyle:'standard'};
+ const presets={
+  classic:{...base},
+  showcase:{...base,template:'showcase',background:'#f3f6fb',header:'banner',align:'center',width:1180,menuColumns:2,contentColumns:2,gap:24,surfaceMode:'cards',cardStyle:'showcase'},
+  article:{...base,template:'article',background:'#ffffff',header:'plain',width:860,menuColumns:1,contentColumns:1,gap:20,surfaceMode:'plain',cardStyle:'standard'},
+  dashboard:{...base,template:'dashboard',background:'#eef3f9',header:'plain',width:1360,menuColumns:3,contentColumns:3,gap:18,surfaceMode:'cards',cardStyle:'compact'},
+  workflow:{...base,template:'workflow',background:'#f4f7fc',header:'plain',width:980,menuColumns:1,contentColumns:1,gap:16,surfaceMode:'cards',cardStyle:'compact'}
+ };
+ const options=(v,allowed,fallback)=>allowed.includes(v)?v:fallback;
+ const number=(v,min,max,fallback)=>typeof v==='number'&&Number.isFinite(v)?Math.min(max,Math.max(min,Math.round(v))):fallback;
+ const hex=(v,fallback)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:fallback;
+ function normalize(raw){
+  if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).length===0)return {};
+  const p=presets[options(raw.template,Object.keys(presets),'classic')];
+  return {template:p.template,background:hex(raw.background,p.background),surface:hex(raw.surface,p.surface),headingColor:hex(raw.headingColor,p.headingColor),bannerColor:hex(raw.bannerColor,p.bannerColor),
+    header:options(raw.header,['auto','banner','plain'],p.header),align:options(raw.align,['left','center','right'],p.align),
+    width:raw.width===0?0:number(raw.width,600,1440,p.width),menuColumns:number(raw.menuColumns,0,4,p.menuColumns),contentColumns:number(raw.contentColumns,1,3,p.contentColumns),
+    gap:number(raw.gap,8,40,p.gap),surfaceMode:options(raw.surfaceMode,['sheet','plain','cards'],p.surfaceMode),cardStyle:options(raw.cardStyle,['standard','showcase','compact'],p.cardStyle)};
+ }
+ function settings(raw){const d=normalize(raw);return Object.keys(d).length?d:{...base}}
+ function preset(name){return name==='classic'?{}:{...(presets[name]||base)}}
+ function isHero(page){const d=settings(page.design);return d.header==='banner'||(d.header==='auto'&&(page.page_id==='home'||page.parent_id==='home'))}
+ function ink(hexColor){const rgb=hexColor.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4));return (.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2])>.179?'#17263e':'#ffffff'}
+ function apply(root,page){
+  const design=normalize(page.design),active=Object.keys(design).length>0,d=settings(design);
+  root.toggleAttribute('data-ce-designed',active);
+  root.dataset.ceTemplate=d.template;root.dataset.ceSurface=d.surfaceMode;root.dataset.ceCard=d.cardStyle;
+  root.dataset.ceMenuColumns=d.menuColumns;root.dataset.ceContentColumns=d.contentColumns;
+  const vars={'--pd-bg':d.background,'--pd-surface':d.surface,'--pd-title':d.headingColor,'--pd-banner':d.bannerColor,'--pd-banner-ink':ink(d.bannerColor),'--pd-ink':ink(d.background),'--pd-align':d.align,'--pd-gap':d.gap+'px','--pd-menu-cols':d.menuColumns||3,'--pd-content-cols':d.contentColumns,'--pd-width':d.width?d.width+'px':'1180px','--pd-preview-width':d.width?Math.min(100,d.width/1180*100)+'%':'100%'};
+  Object.entries(vars).forEach(([k,v])=>active?root.style.setProperty(k,String(v)):root.style.removeProperty(k));
+  return d;
+ }
+ return {settings,normalize,preset,isHero,apply};
 })();
