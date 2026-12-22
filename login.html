@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -158,14 +158,10 @@ body, button, input, select, textarea { font-family: var(--ce-font); }
   }
 })();
 </script>
+<link rel="stylesheet" href="portal-ui.css">
 </head>
 
 <body>
-
-<header class="topbar">
-  <div class="brand">CE <span>Admin</span></div>
-  <div>Knowledge · Process · Support</div>
-</header>
 
 <main class="login-container">
 
@@ -203,9 +199,9 @@ body, button, input, select, textarea { font-family: var(--ce-font); }
 
     </form>
 
-    <a class="forgot-password" href="./reset-password.html">Forgot Password? (ลืมรหัสผ่าน)</a>
+    <a class="forgot-password" href="./reset-password.html">Forgot Password?</a>
 
-    <p id="message" role="status"></p>
+    <p id="message" role="status"></p><div id="login-loading" class="portal-loading" role="status" hidden>Verifying Access...</div>
 
     <button id="logout-button" hidden>
       SIGN OUT
@@ -214,7 +210,7 @@ body, button, input, select, textarea { font-family: var(--ce-font); }
     <p class="notice">
       Authorized users only
       <br>
-      กรุณาติดต่อผู้ดูแลระบบเพื่อขอสิทธิ์เข้าใช้งาน
+      Contact your administrator to request access.
     </p>
 
   </div>
@@ -222,7 +218,7 @@ body, button, input, select, textarea { font-family: var(--ce-font); }
 </main>
 
 <footer>
-  CE Admin Knowledge · Version 2.0 · EDS CONTROL TOWER
+  CE Admin Knowledge · Version 4.2 · EDS CONTROL TOWER
 </footer>
 
 <script>
@@ -249,7 +245,8 @@ form.addEventListener("submit", async function(event) {
 
   loginButton.disabled = true;
   message.style.color = "#64748b";
-  message.textContent = "กำลังตรวจสอบข้อมูล...";
+  message.textContent = "";
+  document.getElementById("login-loading").hidden = false;
 
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
@@ -263,7 +260,7 @@ form.addEventListener("submit", async function(event) {
       });
 
     if (error || !data.user) {
-      throw new Error("เข้าสู่ระบบไม่สำเร็จ กรุณาตรวจสอบอีเมลและรหัสผ่าน");
+      throw new Error("Sign-in failed. Check your email and password.");
     }
 
     const { data: profile, error: profileError } =
@@ -279,13 +276,13 @@ form.addEventListener("submit", async function(event) {
       !profile.is_active ||
       !["admin", "trainee", "viewer"].includes(profile.role)
     ) {
-      throw new Error("บัญชีนี้ยังไม่ได้รับอนุญาตให้เข้าใช้งาน");
+      throw new Error("This account is not authorized to access the website.");
     }
 
     message.style.color = "green";
 
     message.textContent =
-      "เข้าสู่ระบบสำเร็จ\n" +
+      "Signed in successfully.\n" +
       "Welcome, " + (profile.full_name || "User") + "\n" +
       "Role: " + profile.role.toUpperCase();
 
@@ -300,6 +297,7 @@ form.addEventListener("submit", async function(event) {
 
   } finally {
 
+    document.getElementById("login-loading").hidden = true;
     loginButton.disabled = false;
 
   }
@@ -311,7 +309,7 @@ logoutButton.addEventListener("click", async function() {
   const { error } = await supabaseClient.auth.signOut();
 
   if (error) {
-    message.textContent = "ออกจากระบบไม่สำเร็จ กรุณาลองใหม่";
+    message.textContent = "Sign-out failed. Please try again.";
     return;
   }
 

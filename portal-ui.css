@@ -1,0 +1,51 @@
+/* Shared authenticated navigation and viewport-centered status messages. */
+[hidden]{display:none!important}
+.portal-bar {
+ position:sticky;top:0;z-index:50;flex:none;width:100%;
+ display:flex;align-items:center;justify-content:space-between;gap:12px 24px;
+ background:#123b70;color:#fff;padding:14px clamp(16px,4vw,64px);
+ box-shadow:0 2px 8px #123b701c;
+}
+.portal-actions,.portal-account {
+ display:flex;align-items:center;gap:10px;min-width:0;
+}
+.portal-actions {flex:1;flex-wrap:wrap}
+.portal-account {margin-left:auto;flex-shrink:0}
+.portal-bar .portal-button {
+ display:inline-flex;align-items:center;justify-content:center;flex:none;
+ background:transparent;border:1px solid #ffffff70;color:#fff;
+ border-radius:8px;padding:9px 14px;font:inherit;font-size:12px;
+ font-weight:700;text-decoration:none;white-space:nowrap;cursor:pointer;
+}
+.portal-bar .portal-button:hover {background:#ffffff20}
+.portal-bar .portal-button:focus-visible {outline:2px solid #a5d6ff;outline-offset:3px}
+.portal-bar .portal-button:disabled {opacity:.5;cursor:wait}
+.portal-bar .portal-primary {background:#2975d8;border-color:#2975d8}
+.portal-user {display:flex;flex-direction:column;gap:2px;align-items:flex-end;text-align:right;line-height:1.25;min-width:0;max-width:240px}
+.portal-user strong {font-size:14px;overflow-wrap:anywhere}
+.portal-role {color:#9fd6ff;font-weight:700;font-size:11px;letter-spacing:.8px}
+.portal-bar .status {font-size:12px;color:#d8e9ff;white-space:normal}
+.portal-loading {
+ box-sizing:border-box;position:fixed;inset:0;z-index:40;display:grid;place-items:center;
+ margin:0!important;padding:24px!important;width:100%;max-width:none!important;
+ background:#f4f7fc;color:#123b70;text-align:center;
+ font-size:16px;font-weight:600;line-height:1.5;
+}
+.portal-loading[hidden]{display:none!important}
+.portal-loading a{color:#123b70;text-decoration:underline}
+.portal-notice {text-align:center;color:#24334d;overflow-wrap:anywhere}
+.cms-reader #status:empty,.portal-admin #status:empty{display:none}
+@media(max-width:760px){
+ .portal-bar {padding:10px 14px;gap:8px;flex-wrap:wrap}
+ .portal-account {order:-1;width:100%;justify-content:flex-end}
+ .portal-user {max-width:calc(100% - 100px)}
+ .portal-actions {flex-basis:100%;gap:6px}
+ .portal-bar .portal-button {font-size:11px;padding:8px 10px}
+ .portal-bar .status {font-size:11px;flex-basis:100%;margin:0}
+}
+/* The page-builder's miniature header is a visual preview, not another action bar. */
+.preview-navigation{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.preview-navigation .preview-functions{color:#fff;font-size:10px;letter-spacing:.2px}
+.preview-navigation .preview-account{display:flex;flex-direction:column;text-align:right;color:#fff;font-size:11px;line-height:1.3;margin-left:auto}
+.preview-navigation .preview-account small{color:#9fd6ff;font-size:9px}
+.cms-reader #nav-heading{justify-content:space-between}

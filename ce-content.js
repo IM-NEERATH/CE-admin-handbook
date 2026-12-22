@@ -36,9 +36,9 @@ window.CEContent = (() => {
     }
   }
   async function profile(client){
-    const {data,error}=await client.auth.getUser();if(error||!data.user)throw Error('กรุณาเข้าสู่ระบบใหม่');
-    const {data:p,error:pe}=await client.from('profiles').select('role,is_active').eq('id',data.user.id).single();
-    if(pe||!p?.is_active||!['admin','trainee','viewer'].includes(p.role))throw Error('ไม่มีสิทธิ์เข้าใช้งาน');
+    const {data,error}=await client.auth.getUser();if(error||!data.user)throw Error('Please sign in again.');
+    const {data:p,error:pe}=await client.from('profiles').select('full_name,role,is_active').eq('id',data.user.id).single();
+    if(pe||!p?.is_active||!['admin','trainee','viewer'].includes(p.role))throw Error('Access Denied.');
     return p;
   }
   async function load(client,stage){
@@ -46,11 +46,11 @@ window.CEContent = (() => {
     if(error)throw error;return data?{blocks:normalize(data.blocks),updated_at:data.updated_at}:null;
   }
   async function save(client,stage,blocks){
-    if((await profile(client)).role!=='admin')throw Error('เฉพาะ Admin เท่านั้น');
-    if(blocks.length>200)throw Error('รองรับไม่เกิน 200 องค์ประกอบในหน้านี้');
+    if((await profile(client)).role!=='admin')throw Error('Admin access required.');
+    if(blocks.length>200)throw Error('This page supports up to 200 elements.');
     const clean=normalize(blocks);
-    if(clean.some((b,i)=>b.type==='image'&&!b.src&&blocks[i]?.src))throw Error('พบรูปภาพที่ไม่รองรับ');
-    if(new Blob([JSON.stringify(clean)]).size>LIMIT)throw Error('เนื้อหารวมใหญ่เกิน 5 MB กรุณาลดขนาดรูปภาพ');
+    if(clean.some((b,i)=>b.type==='image'&&!b.src&&blocks[i]?.src))throw Error('Unsupported image detected.');
+    if(new Blob([JSON.stringify(clean)]).size>LIMIT)throw Error('Total content exceeds 5 MB. Reduce image sizes.');
     const {data,error}=await client.from(TABLE).upsert({page_key:PAGE,stage,blocks:clean,updated_at:new Date().toISOString()},{onConflict:'page_key,stage'}).select('updated_at').single();
     if(error)throw error;return data;
   }
@@ -67,18 +67,18 @@ window.CECMS = (() => {
  function chain(rows,id){const map=new Map(rows.map(p=>[p.page_id,p])),result=[],seen=new Set();let p=map.get(id);while(p){if(seen.has(p.page_id)||result.length>50)return [];seen.add(p.page_id);result.unshift(p);if(p.page_id==='home')return result;p=map.get(p.parent_id)}return []}
  function allowed(rows,id,role){const path=chain(rows,id);return path.length>0&&path.every((p,i)=>p.visible&&(i===path.length-1||!p.coming_soon)&&(p.audience==='all'||role==='admin'||(p.audience==='trainee'&&role==='trainee')))}
  function clean(p,blocks,stage){
-  if(!validId(p.page_id)||p.page_id!=='home'&&!validId(p.parent_id))throw Error('รหัสหน้าหรือเมนูแม่ไม่ถูกต้อง');
-  if(!p.title.trim()||!p.menu_title.trim())throw Error('กรุณากรอกชื่อหน้าและชื่อเมนู');
-  if(blocks.length>200)throw Error('รองรับไม่เกิน 200 องค์ประกอบ');
-  if(p.coming_soon&&blocks.length)throw Error('หน้า Coming Soon ต้องไม่มีเนื้อหา');
+  if(!validId(p.page_id)||p.page_id!=='home'&&!validId(p.parent_id))throw Error('Invalid page or parent menu ID.');
+  if(!p.title.trim()||!p.menu_title.trim())throw Error('Enter a page title and menu name.');
+  if(blocks.length>200)throw Error('Up to 200 elements are supported.');
+  if(p.coming_soon&&blocks.length)throw Error('Coming Soon pages must not contain content.');
   const blockData=CEContent.normalize(blocks);
   const out={page_id:p.page_id,stage,parent_id:p.page_id==='home'?null:p.parent_id,title:p.title.trim().slice(0,160),menu_title:p.menu_title.trim().slice(0,160),description:p.description.slice(0,1200),icon:p.icon.slice(0,24),accent:/^#[0-9a-f]{6}$/i.test(p.accent)?p.accent:'#123b70',card_image:imageOK(p.card_image)?p.card_image:'',sort_order:p.sort_order,audience:p.page_id==='home'?'all':p.audience,visible:p.page_id==='home'?true:p.visible,coming_soon:p.page_id==='home'?false:p.coming_soon,blocks:blockData,design:CEDesign.normalize(p.design),updated_at:new Date().toISOString()};
-  if(new Blob([JSON.stringify(out)]).size>5*1024*1024)throw Error('เนื้อหาและรูปภาพรวมเกิน 5 MB');
+  if(new Blob([JSON.stringify(out)]).size>5*1024*1024)throw Error('Total content and images exceed 5 MB.');
   return out;
  }
- async function list(client,stage){let rows=[];for(let offset=0;offset<5000;offset+=100){const {data,error}=await client.from(table).select(meta).eq('stage',stage).order('page_id').range(offset,offset+99);if(error)throw error;rows.push(...data);if(data.length<100)return rows;}throw Error('จำนวนหน้าเกินขีดจำกัด')}
+ async function list(client,stage){let rows=[];for(let offset=0;offset<5000;offset+=100){const {data,error}=await client.from(table).select(meta).eq('stage',stage).order('page_id').range(offset,offset+99);if(error)throw error;rows.push(...data);if(data.length<100)return rows;}throw Error('Page limit exceeded.')}
  async function get(client,id,stage){const {data,error}=await client.from(table).select(meta+',blocks').eq('page_id',id).eq('stage',stage).maybeSingle();if(error)throw error;return data?{...data,blocks:CEContent.normalize(data.blocks)}:null}
- async function save(client,page,blocks,stage){if((await CEContent.profile(client)).role!=='admin')throw Error('เฉพาะ Admin เท่านั้น');const stages=stage==='published'?['draft','published']:['draft'];const values=stages.map(s=>clean(page,blocks,s));const {data,error}=await client.from(table).upsert(values,{onConflict:'page_id,stage'}).select('page_id,stage,updated_at');if(error)throw error;if(data?.length!==stages.length)throw Error('ไม่สามารถยืนยันการบันทึก');return data}
+ async function save(client,page,blocks,stage){if((await CEContent.profile(client)).role!=='admin')throw Error('Admin access required.');const stages=stage==='published'?['draft','published']:['draft'];const values=stages.map(s=>clean(page,blocks,s));const {data,error}=await client.from(table).upsert(values,{onConflict:'page_id,stage'}).select('page_id,stage,updated_at');if(error)throw error;if(data?.length!==stages.length)throw Error('Unable to confirm the save.');return data}
  function card(p,click,large=false){
   const b=document.createElement('button');b.type='button';b.className='cms-card'+(large?' cms-large':'');
   if(imageOK(p.card_image)){const img=document.createElement('img');img.src=p.card_image;img.alt='';img.className='cms-card-image';b.append(img)}
